@@ -71,3 +71,4 @@ $RECYCLE.BIN/
 
 # Apex test output, if you use --output-dir
 test-results/
+temp
