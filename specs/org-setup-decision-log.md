@@ -62,3 +62,23 @@ Two spikes answered the draft's open questions and changed the spec:
 - **Decided:** both paths use the CSV's values. The random choice and its test seam are removed.
 - **Why:** raised mid-build. The user said: "The CSV Status and Customer Feedback values were meant to be randomized once. You can simply use the CSV values. They don't need to be randomized every time."
 - **Origin:** User
+
+## Packaging everything that can be packaged
+
+- **Decided:** every component in `force-app` is a metadata type unlocked packages support. The Log in as setting, which can't be packaged, lives in `unpackaged`.
+- **Why:** run 4 packages this work. The readability pass noticed the spec states this as a lead decision but never gave it an entry. It comes from the brief, which asks for distribution as an unlocked package.
+- **Origin:** User
+
+## Review: setup reactivates an inactive restricted user
+
+- **Proposed:** the code reviewer found that if someone deactivated the demo user, a rerun of setup reported success and the record load then failed.
+- **Decided:** `setUpUsers` reactivates the user. The README, the generator's banner and the user script say so, and the licence note covers it.
+- **Why:** it keeps setup safe to rerun without a manual step. The cost is that setup takes a Platform licence back from someone who freed it on purpose.
+- **Origin:** speccy, alone
+
+## Review: smaller calls made without a gate
+
+- **Manage Users check counts only active assignments.** An inactive session-based permission set no longer passes. Origin: speccy, alone.
+- **CSV files are forced to LF line endings** (`.gitattributes`), so a Windows checkout doesn't break the CLI load. Origin: speccy, alone.
+- **The Low ApexDoc warning on `DemoSetupException` is accepted.** Round 1 removed a comment that only restated the class name, and that brought the warning back. Two lenses disagreed. Low findings don't fail the gate, and a comment that lists every failure condition would drift. Origin: speccy, alone.
+- **Deferred to the user:** tests that need a free Platform seat, and the profile lookup by its English name. Both are design choices. See `.speccy/org-setup-20261230-1127/deferred.md`. Origin: speccy, alone.
