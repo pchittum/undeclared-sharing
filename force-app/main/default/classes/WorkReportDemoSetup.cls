@@ -168,7 +168,7 @@ public with sharing class WorkReportDemoSetup {
 
   private static Id findOrCreateRestrictedUser(Id runningUserId) {
     List<User> existing = [
-      SELECT Id, IsActive
+      SELECT Id, IsActive, Username
       FROM User
       WHERE FederationIdentifier = :restrictedUserFederationId
       WITH USER_MODE
@@ -176,8 +176,11 @@ public with sharing class WorkReportDemoSetup {
     ];
     if (!existing.isEmpty()) {
       if (!existing[0].IsActive) {
-        existing[0].IsActive = true;
-        update as user existing[0];
+        throw new DemoSetupException(
+          'The restricted demo user (' +
+            existing[0].Username +
+            ') is inactive. An admin deactivated it. Reactivate it in Setup > Users, then run setup again.'
+        );
       }
       return existing[0].Id;
     }

@@ -62,7 +62,7 @@ private class WorkReportDemoSetupTest {
   }
 
   @IsTest
-  static void setUpUsersReactivatesInactiveRestrictedUser() {
+  static void setUpUsersStopsWhenRestrictedUserInactive() {
     System.runAs(runner()) {
       WorkReportDemoSetup.setUpUsers();
     }
@@ -70,18 +70,26 @@ private class WorkReportDemoSetupTest {
     System.runAs(runner()) {
       update new User(Id = restricted.Id, IsActive = false);
     }
+    String message;
     System.runAs(runner()) {
-      WorkReportDemoSetup.setUpUsers();
+      try {
+        WorkReportDemoSetup.setUpUsers();
+      } catch (AuraHandledException e) {
+        message = e.getMessage();
+      }
     }
-    Assert.isTrue(
-      [SELECT IsActive FROM User WHERE Id = :restricted.Id].IsActive,
-      'setUpUsers should reactivate the restricted user'
+    Assert.areEqual(
+      'The restricted demo user (' +
+        [SELECT Username FROM User WHERE Id = :restricted.Id]
+        .Username +
+        ') is inactive. An admin deactivated it. Reactivate it in Setup > Users, then run setup again.',
+      message,
+      'setUpUsers should tell the admin to reactivate the user'
     );
-    Integer loaded;
-    System.runAs(runner()) {
-      loaded = WorkReportDemoSetup.loadDemoRecords();
-    }
-    Assert.areEqual(6, loaded, 'loadDemoRecords should succeed afterwards');
+    Assert.isFalse(
+      [SELECT IsActive FROM User WHERE Id = :restricted.Id].IsActive,
+      'setUpUsers should leave the restricted user inactive'
+    );
   }
 
   @IsTest
