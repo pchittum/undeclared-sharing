@@ -20,13 +20,14 @@ Two decisions shape the rest:
   - Notes (long text)
   - Customer Feedback (picklist: Positive, Neutral, Negative; no default)
 - **A permission set** that lets the restricted user read, create and edit Work Reports. They can read Customer Feedback but can't edit it. It also gives them the Work Report tab.
-- **A custom profile** for the restricted user, on the Salesforce Platform licence, granting no access to Work Report itself. It's deployed from the unpackaged directory.
+- **An admin permission set** that gives the Work Report tab and edit access on every Work Report field. The scratch org script and the generator assign it to the admin.
+- **A custom profile** for the restricted user, on the Salesforce Platform licence, granting no access to Work Report itself. It's deployed from a directory that `sfdx-project.json` deploys but never packages.
 - **A restricted user**, created in a scratch org by a script that assigns the custom profile and the permission set.
 - **Demo records**, some owned by the restricted user and some owned by an admin. With no other sharing, the restricted user sees only their own.
-- **A CSV file** holding the demo records. It's in version control and in the org as a static resource (a file stored in Salesforce and deployed as metadata). On the scratch org path, a documented step loads it after the user script.
-- **A data generator**, made of an Apex class and a Lightning Web Component. An admin runs it from the Salesforce UI. It creates the restricted user if they don't exist, assigns the permission set, and creates the demo records from the CSV static resource, giving each a random Status and Customer Feedback.
-- **Log in as for admins**, switched on by the scratch org definition for new scratch orgs, and by a deployable security setting for existing orgs.
-- **A setup guide** in the README covering both paths, from an empty org to a restricted user who sees only their own records. On the package path it includes the manual steps a package can't do.
+- **A CSV file** holding the demo records, with no owner column. It's in version control and in the org as a static resource (a file stored in Salesforce and deployed as metadata). On the scratch org path, a documented step loads it as the admin after the user script, then makes the restricted user the owner of three records.
+- **A data generator**, made of an Apex class and a Lightning Web Component. An admin runs it from the Salesforce UI. It assigns the admin permission set to that admin, creates the restricted user if they don't exist, assigns the permission set, creates the demo records from the CSV static resource as the admin, giving each a random Status and Customer Feedback, then makes the restricted user the owner of three records.
+- **Log in as for admins**, switched on by the scratch org definition for new scratch orgs, and by a deployable security setting for existing orgs. The setting is deployed from the unpackaged directory.
+- **A setup guide** in the README covering both paths, from an empty org to a restricted user who sees only their own records. It warns that rerunning setup deletes every Work Report in the org. On the package path it includes the manual steps a package can't do.
 
 ## Scope boundaries
 
@@ -39,11 +40,11 @@ Two decisions shape the rest:
 
 ## Constraints
 
-- **Package directory:** everything in `force-app` must be a metadata type that unlocked packages support. The custom profile and the security setting live in a directory that `sfdx-project.json` deploys but never packages.
-- **Profiles:** an unlocked package can't create a profile, and packaged profile settings only land on profiles that already exist. So all Work Report access comes from the permission set, never from a profile.
+- **Profiles:** all Work Report access comes from permission sets, never from a profile.
+- **Security setting:** the deployable setting changes only "Administrators Can Log in as Any User". It doesn't carry the scratch org's other security settings.
 - **License limits:** Developer Edition and scratch orgs come with only a few user licences. Setup creates exactly one restricted user, on a Salesforce Platform seat, which leaves the last free Salesforce seat untouched.
-- **No hardcoded IDs:** the CSV file, scripts and generator identify the restricted user by a fixed value on their user record, never by record ID or by a username tied to one org. Admin records have no owner in the data; the user who loads them owns them.
-- **Rerunning setup:** a second run of the generator or the CSV load deletes every Work Report in the org, including any made outside setup, then loads the demo set again. The README warns about this. A second run of the generator or the user script reuses the existing restricted user.
+- **Setup order:** on every data path, the admin has the admin permission set before any record is created, and the restricted user has their permission set before any record becomes theirs.
+- **No hardcoded IDs:** the step that makes the restricted user the owner of records finds that user by a fixed value on their user record, never by record ID or by a username tied to one org.
 
 ## Completion criteria
 
@@ -55,16 +56,15 @@ Two decisions shape the rest:
 - [ ] Running the generator in an org with the metadata deployed and no demo data produces the restricted user with the permission set, and the same records, owners and field values as the CSV path, apart from Status and Customer Feedback.
 - [ ] After a second run of the generator or the CSV load, the org holds exactly the demo records, even if other Work Reports existed before.
 - [ ] A second run of the generator or the user script leaves exactly one restricted user.
-- [ ] Across generator runs, Status and Customer Feedback values vary between records and between runs, and every value is one of the field's picklist values.
+- [ ] The generator draws each Status and Customer Feedback value at random from the field's picklist values, and every picklist value can occur.
 - [ ] The generator can't be run by the restricted user.
 - [ ] Every component in `force-app` is a metadata type that unlocked packages support, and the custom profile and security setting are outside it.
-- [ ] Every check in `AGENTS.md` passes, including coverage of at least 75% for the generator's Apex.
 
 ## Decisions & rationale
 
 - **Decision:** One custom object, Work Report, with Report Date, Status, Description, Notes and Customer Feedback.
   - **Alternatives:** a standard object such as Account.
-  - **Why:** the input specified it. A custom object's org-wide default also ships with its definition, while a standard object's sharing settings are org configuration.
+  - **Why:** the input specified it.
   - **Origin:** User
 - **Decision:** Customer Feedback is the field with restricted field-level security. The restricted user can read it but not edit it; admins can edit it. Status stays editable by both.
   - **Alternatives:** make Status read-only for the restricted user; hide a field from them entirely.
@@ -74,17 +74,21 @@ Two decisions shape the rest:
   - **Alternatives:** one mechanism for both paths; or demo records written into the generator's code.
   - **Why:** the input specified it. An unlocked package can't carry records, but it can carry a static resource, so one file defines the demo data on both paths.
   - **Origin:** User
-- **Decision:** The generator gives each record a random Status and Customer Feedback.
-  - **Alternatives:** fixed values from the CSV file.
+- **Decision:** The generator gives each record a random Status and Customer Feedback. The CSV load on the scratch org path uses the fixed values in the file.
+  - **Alternatives:** fixed values on both paths; random values on both paths.
   - **Why:** the input specified it.
   - **Origin:** User
 - **Decision:** When the generator creates the restricted user, it gives them the custom profile if it's in the org, and Standard Platform User if it isn't.
   - **Alternatives:** always use Standard Platform User; or make the admin clone a profile by hand before running the generator.
-  - **Why:** a package install can't bring the custom profile, but an org with a source deploy has it. Falling back to Standard Platform User keeps the same licence. Since all access comes from the permission set, the user sees the same records either way.
+  - **Why:** a package install can't bring the custom profile, but an org with a source deploy has it. Falling back to Standard Platform User keeps the same licence. Since all access comes from the permission set, the user sees the same records either way. Standard profiles have no field access to custom fields by default.
   - **Origin:** speccy, user-agreed
 - **Decision:** A rerun of the generator or the CSV load deletes every Work Report in the org, then loads the demo set again.
   - **Alternatives:** an upsert keyed on an extra external ID field, which updates the demo records and leaves any others alone.
   - **Why:** it's simpler and needs no fifth field. It also returns the org to exactly the demo set, which is what a reset of a demo object should do.
+  - **Origin:** User
+- **Decision:** Every data path creates all demo records as the admin, then changes the owner of three of them to the restricted user. The CSV carries no owner.
+  - **Alternatives:** an owner column in the CSV, keyed on a field of the user record.
+  - **Why:** the creator owns a record by default, so no record needs an owner value at creation.
   - **Origin:** User
 - **Decision:** Ownership is the only source of access. There are no sharing rules, roles or manual shares.
   - **Alternatives:** add a manually shared record so the demo shows a third case: visible but not owned.
@@ -94,7 +98,6 @@ Two decisions shape the rest:
 ## Assumptions
 
 - The setup creates six demo records: three owned by the restricted user and three owned by the admin who runs setup.
-- Randomness applies to the generator only. The CSV file holds Status and Customer Feedback values picked at random when it was written, and the scratch org path loads them as they are.
 - The admin who runs setup owns the admin records. No second admin user is created.
 - The demo is explored by an admin using Log in as on the restricted user, so that user needs no password.
 - On the package path, turning on Log in as is a manual Setup step in the README.

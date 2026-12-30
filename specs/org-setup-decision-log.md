@@ -34,3 +34,8 @@ Two spikes answered the draft's open questions and changed the spec:
 - **Decided:** Status is editable by both users. A new picklist, Customer Feedback (Positive, Neutral, Negative), is read-only for the restricted user and editable by admins. The generator picks random Status and Customer Feedback values. The CSV file also ships as a static resource, which the generator reads.
 - **Why:** the user changed the design. No reason was given for swapping the field.
 - **Origin:** User
+
+## Spec critique, round 1
+
+- **Fallback profile (finding 2), rejected.** The critic worried Standard Platform User might grant edit access to Customer Feedback. The user ruled it out: standard profiles have no field access to custom fields by default. Origin: User.
+- **Record ownership (findings 3 and 4), reshaped.** The critic flagged that a record's new owner probably needs read access first, and that an empty owner cell in the CSV was untested. The user agreed with the first point and made it explicit: in every data path the admin's permission set is assigned before any records are created. For ownership, every path now creates all demo records as the admin, the default owner, then hands three of them to the restricted user. The CSV carries no owner column. Origin: User.
