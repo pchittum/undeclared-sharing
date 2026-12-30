@@ -20,3 +20,10 @@ Two spikes answered the draft's open questions and changed the spec:
 - **`sf org create user` runs only against scratch orgs.** The first draft had the CSV path work in any org. Now it's scratch orgs only, and the generator also creates the restricted user.
 - **Log in as is off by default.** The first draft turned it on "wherever an org setting allows it". Now it's set in the scratch org definition and a deployable security setting, with a manual step for package installs.
 - **The CSV files need a stable key to rerun without duplicates.** That added a fifth field, Demo Key.
+
+## Reruns: upsert replaced by delete and reload
+
+- **Proposed:** a fifth field, Demo Key, as an external ID. Reruns would upsert on it, updating the demo records and leaving any others alone.
+- **Decided:** a rerun deletes every Work Report in the org, then loads the demo set again. Work Report keeps its four fields.
+- **Why:** the user asked why a demo object can't simply be wiped and repopulated. That's simpler, needs no extra field, and returns the org to exactly the demo set. The restricted user still needs a fixed value on their user record, so the CSV files can name the owner without an org-specific ID.
+- **Origin:** User

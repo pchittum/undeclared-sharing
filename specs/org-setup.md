@@ -18,7 +18,6 @@ Two decisions shape the rest:
   - Status (picklist: Draft, Revision, Approved; defaults to Draft)
   - Description (text)
   - Notes (long text)
-  - Demo Key (a unique external ID that identifies each demo record across orgs)
 - **A permission set** that lets the restricted user read, create and edit Work Reports. They can read Status but can't edit it. It also gives them the Work Report tab.
 - **A custom profile** for the restricted user, on the Salesforce Platform licence, granting no access to Work Report itself. It's deployed from the unpackaged directory.
 - **A restricted user**, created in a scratch org by a script that assigns the custom profile and the permission set.
@@ -43,7 +42,7 @@ Two decisions shape the rest:
 - **Profiles:** an unlocked package can't create a profile, and packaged profile settings only land on profiles that already exist. So all Work Report access comes from the permission set, never from a profile.
 - **License limits:** Developer Edition and scratch orgs come with only a few user licences. Setup creates exactly one restricted user, on a Salesforce Platform seat, which leaves the last free Salesforce seat untouched.
 - **No hardcoded IDs:** the CSV files, scripts and generator identify the restricted user by a fixed value on their user record, never by record ID or by a username tied to one org. Admin records have no owner in the data; the user who loads them owns them.
-- **Rerunning setup:** running the generator, the user script or the CSV load a second time leaves the same user and the same set of demo records. Nothing is duplicated.
+- **Rerunning setup:** a second run of the generator or the CSV load deletes every Work Report in the org, including any made outside setup, then loads the demo set again. The README warns about this. A second run of the generator or the user script reuses the existing restricted user.
 
 ## Completion criteria
 
@@ -53,7 +52,8 @@ Two decisions shape the rest:
 - [ ] Logged in as an admin, all demo records are visible, and Status can be edited.
 - [ ] An admin can Log in as the restricted user without that user granting access first.
 - [ ] Running the generator in an org with the metadata deployed and no demo data produces the restricted user with the permission set, and the same records, owners and field values as the CSV path.
-- [ ] Running the generator, the user script or the CSV load a second time leaves the user count and the record count unchanged.
+- [ ] After a second run of the generator or the CSV load, the org holds exactly the demo records, even if other Work Reports existed before.
+- [ ] A second run of the generator or the user script leaves exactly one restricted user.
 - [ ] The generator can't be run by the restricted user.
 - [ ] Every component in `force-app` is a metadata type that unlocked packages support, and the custom profile and security setting are outside it.
 - [ ] Every check in `AGENTS.md` passes, including coverage of at least 75% for the generator's Apex.
@@ -76,10 +76,10 @@ Two decisions shape the rest:
   - **Alternatives:** always use Standard Platform User; or make the admin clone a profile by hand before running the generator.
   - **Why:** a package install can't bring the custom profile, but an org with a source deploy has it. Falling back to Standard Platform User keeps the same licence. Since all access comes from the permission set, the user sees the same records either way.
   - **Origin:** speccy, proposed
-- **Decision:** A fifth field, Demo Key, gives each demo record a fixed identity.
-  - **Alternatives:** match existing records by name or description.
-  - **Why:** reruns must not duplicate records, and both the CSV load and the generator need a stable key to update instead of insert. Names can be edited in the UI.
-  - **Origin:** speccy, proposed
+- **Decision:** A rerun of the generator or the CSV load deletes every Work Report in the org, then loads the demo set again.
+  - **Alternatives:** an upsert keyed on an extra external ID field, which updates the demo records and leaves any others alone.
+  - **Why:** it's simpler and needs no fifth field. It also returns the org to exactly the demo set, which is what a reset of a demo object should do.
+  - **Origin:** User
 - **Decision:** Ownership is the only source of access. There are no sharing rules, roles or manual shares.
   - **Alternatives:** add a manually shared record so the demo shows a third case: visible but not owned.
   - **Why:** owned versus not owned is enough to show the sharing change. Each extra access path is something runs 2 and 3 would also have to explain.
