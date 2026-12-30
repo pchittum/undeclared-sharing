@@ -200,18 +200,19 @@ private class WorkReportDemoSetupTest {
     System.runAs(runner()) {
       WorkReportDemoSetup.setUpUsers();
     }
-    Boolean thrown = false;
+    String message;
     System.runAs(runner()) {
       insert new Work_Report__c(Name = 'WR-001');
       try {
         WorkReportDemoSetup.handOverWorkReports();
       } catch (WorkReportDemoSetup.DemoSetupException e) {
-        thrown = true;
+        message = e.getMessage();
       }
     }
-    Assert.isTrue(
-      thrown,
-      'Hand-over should fail unless all three demo records exist'
+    Assert.areEqual(
+      'Expected 3 demo Work Reports to hand over but found 1.',
+      message,
+      'Hand-over should fail with its own count message'
     );
   }
 
