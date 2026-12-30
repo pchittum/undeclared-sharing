@@ -46,7 +46,6 @@
                 <field>Notes__c</field>
             </layoutItems>
         </layoutColumns>
-        <layoutColumns />
         <style>OneColumn</style>
     </layoutSections>
     <layoutSections>
