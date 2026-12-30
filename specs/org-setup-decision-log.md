@@ -40,3 +40,10 @@ Two spikes answered the draft's open questions and changed the spec:
 - **Fallback profile (finding 2), rejected.** The critic worried Standard Platform User might grant edit access to Customer Feedback. The user ruled it out: standard profiles have no field access to custom fields by default. Origin: User.
 - **Record ownership (findings 3 and 4), reshaped.** The critic flagged that a record's new owner probably needs read access first, and that an empty owner cell in the CSV was untested. The user agreed with the first point and made it explicit: in every data path the admin's permission set is assigned before any records are created. For ownership, every path now creates all demo records as the admin, the default owner, then hands three of them to the restricted user. The CSV carries no owner column. Origin: User.
 - **Admin permission set (finding 1), adopted.** Asked what convinced them, the user said: "Item 1 reminded me that an admin won't get field access without it being explicitly granted, thus requiring a permission set." Origin: speccy, user-agreed.
+
+## Custom profile dropped for Standard Platform User
+
+- **Proposed:** the brief asked for the restricted user to have their own custom profile. After the packaging spike, the spec kept a custom profile outside the package directory, and the generator fell back to Standard Platform User when the profile wasn't in the org.
+- **Decided:** the restricted user always has Standard Platform User, on both paths. There's no custom profile.
+- **Why:** round 3's finding 1 pointed out that no criterion tested the fallback, which every package install takes. The user asked whether a scratch org without the profile could test it, judged that too complicated, and removed the cause instead. The licence stays the same, and the permission set already grants all Work Report access.
+- **Origin:** User
