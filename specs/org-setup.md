@@ -1,6 +1,6 @@
 # Specification: Org setup for the omitted-sharing demo
 
-**Status**: Draft
+**Status**: Accepted
 
 ## Goal
 
