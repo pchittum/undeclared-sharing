@@ -55,3 +55,10 @@ Two spikes answered the draft's open questions and changed the spec:
 - **Why:** each rule (the restricted user, the permission set assignments, the three handed-over rows) is written once, so the two paths can't drift. It also avoids shell code to make `sf org create user` rerunnable.
 - **Origin:** speccy, user-agreed
 - **What convinced the user:** "I thought it a waste of time at this point rewriting the spec, when either way of solving it works. It is also reduced project complexity."
+
+## Build: the generator stops randomising picklist values
+
+- **Proposed:** the generator gives each record a random Status and Customer Feedback; the CSV load keeps the file's fixed values.
+- **Decided:** both paths use the CSV's values. The random choice and its test seam are removed.
+- **Why:** raised mid-build. The user said: "The CSV Status and Customer Feedback values were meant to be randomized once. You can simply use the CSV values. They don't need to be randomized every time."
+- **Origin:** User

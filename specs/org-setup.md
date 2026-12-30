@@ -29,7 +29,7 @@ Two decisions shape the rest:
 - **A data generator**, made of an Apex class and a Lightning Web Component. An admin runs it from the Salesforce UI. It:
   - assigns the admin permission set to that admin;
   - creates the restricted user if they don't exist and assigns the permission set;
-  - creates the demo records from the CSV static resource as the admin, giving each a random Status and Customer Feedback;
+  - creates the demo records from the CSV static resource as the admin, with the Status and Customer Feedback values in the file;
   - makes the restricted user the owner of the same three rows' records.
 - **Log in as for admins**, switched on by the scratch org definition for new scratch orgs, and by a deployable security setting for existing orgs.
 - **A setup guide** in the README covering both paths, from an empty org to a restricted user who sees only their own records. It warns that rerunning setup deletes every Work Report in the org. On the package path it includes the manual steps a package can't do.
@@ -62,7 +62,6 @@ Two decisions shape the rest:
 - [ ] Running the generator in an org with the metadata deployed and no demo data produces the restricted user with the permission set, and the same records and owners as the CSV path.
 - [ ] After a second run of the generator or the CSV load, the org holds exactly the demo records.
 - [ ] A second run of the generator or the user script leaves exactly one restricted user.
-- [ ] The generator draws each Status and Customer Feedback value at random from the field's picklist values, and every picklist value can occur.
 - [ ] The generator can't be run by the restricted user.
 - [ ] Every component in `force-app` is a metadata type that unlocked packages support, and the security setting is outside it.
 
@@ -84,9 +83,9 @@ Two decisions shape the rest:
   - **Alternatives:** one mechanism for both paths; or demo records written into the generator's code.
   - **Why:** the input specified it. An unlocked package can't carry records, but it can carry a static resource, so one file defines the demo data on both paths.
   - **Origin:** User
-- **Decision:** The generator gives each record a random Status and Customer Feedback. The CSV load on the scratch org path uses the fixed values in the file.
-  - **Alternatives:** fixed values on both paths; random values on both paths.
-  - **Why:** the input specified it.
+- **Decision:** Both paths use the Status and Customer Feedback values in the CSV file. Neither path randomises them.
+  - **Alternatives:** random values from the generator and fixed values from the CSV load (the earlier decision); random values on both paths.
+  - **Why:** the CSV's values were already randomised once, when the file was written. Fixed values make both paths produce identical records.
   - **Origin:** User
 - **Decision:** The restricted user always has the Standard Platform User profile, on both paths.
   - **Alternatives:** a custom profile, deployed from outside the package directory, with Standard Platform User as a fallback on package installs.
