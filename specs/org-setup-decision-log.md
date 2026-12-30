@@ -54,3 +54,4 @@ Two spikes answered the draft's open questions and changed the spec:
 - **Decided:** keep the shared Apex class on both paths.
 - **Why:** each rule (the restricted user, the permission set assignments, the three handed-over rows) is written once, so the two paths can't drift. It also avoids shell code to make `sf org create user` rerunnable.
 - **Origin:** speccy, user-agreed
+- **What convinced the user:** "I thought it a waste of time at this point rewriting the spec, when either way of solving it works. It is also reduced project complexity."
