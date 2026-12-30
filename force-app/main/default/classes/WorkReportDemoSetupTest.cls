@@ -241,6 +241,28 @@ private class WorkReportDemoSetupTest {
   }
 
   @IsTest
+  static void handOverFailsWhenRestrictedUserInactive() {
+    setUpAndLoad();
+    User restricted = restrictedUsers()[0];
+    System.runAs(runner()) {
+      update new User(Id = restricted.Id, IsActive = false);
+    }
+    String message;
+    System.runAs(runner()) {
+      try {
+        WorkReportDemoSetup.handOverWorkReports();
+      } catch (WorkReportDemoSetup.DemoSetupException e) {
+        message = e.getMessage();
+      }
+    }
+    Assert.areEqual(
+      'Expected exactly one active restricted user but found 0.',
+      message,
+      'Hand-over should fail when the restricted user is inactive'
+    );
+  }
+
+  @IsTest
   static void deleteAllWorkReportsRemovesEveryRecord() {
     setUpAndLoad();
     System.runAs(runner()) {
