@@ -12,6 +12,7 @@ public with sharing class WorkReportDemoSetup {
     'WR-003'
   };
 
+  @TestVisible
   private static final String RESOURCE_NAME = 'WorkReportDemoData';
   private static final String ADMIN_PERMSET = 'Work_Report_Admin';
   private static final String USER_PERMSET = 'Work_Report_User';

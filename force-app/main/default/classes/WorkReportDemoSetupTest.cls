@@ -158,14 +158,18 @@ private class WorkReportDemoSetupTest {
     }
   }
 
-  private static void assertCsvValues(List<Work_Report__c> reports) {
+  private static List<Map<String, String>> demoCsvRows() {
     String body = [
         SELECT Body
         FROM StaticResource
-        WHERE Name = 'WorkReportDemoData'
+        WHERE Name = :WorkReportDemoSetup.RESOURCE_NAME
       ]
       .Body.toString();
-    List<Map<String, String>> rows = WorkReportDemoSetup.parseCsv(body);
+    return WorkReportDemoSetup.parseCsv(body);
+  }
+
+  private static void assertCsvValues(List<Work_Report__c> reports) {
+    List<Map<String, String>> rows = demoCsvRows();
     Assert.areEqual(rows.size(), reports.size(), 'One record per CSV row');
     for (Integer i = 0; i < rows.size(); i++) {
       Map<String, String> row = rows[i];
@@ -248,13 +252,7 @@ private class WorkReportDemoSetupTest {
 
   @IsTest
   static void parseCsvReadsTheRealResource() {
-    String body = [
-        SELECT Body
-        FROM StaticResource
-        WHERE Name = 'WorkReportDemoData'
-      ]
-      .Body.toString();
-    List<Map<String, String>> rows = WorkReportDemoSetup.parseCsv(body);
+    List<Map<String, String>> rows = demoCsvRows();
     Assert.areEqual(6, rows.size(), 'Demo data should have six rows');
     for (Integer i = 0; i < rows.size(); i++) {
       Assert.areEqual(
