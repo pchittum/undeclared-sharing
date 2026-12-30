@@ -47,3 +47,10 @@ Two spikes answered the draft's open questions and changed the spec:
 - **Decided:** the restricted user always has Standard Platform User, on both paths. There's no custom profile.
 - **Why:** round 3's finding 1 pointed out that no criterion tested the fallback, which every package install takes. The user asked whether a scratch org without the profile could test it, judged that too complicated, and removed the cause instead. The licence stays the same, and the permission set already grants all Work Report access.
 - **Origin:** User
+
+## Plan review: one Apex class creates the user on both paths
+
+- **Proposed:** the planner replaced `sf org create user` on the scratch path with anonymous Apex that calls the same class as the generator. The user had pictured the CLI command on the scratch path and Apex only on the package path.
+- **Decided:** keep the shared Apex class on both paths.
+- **Why:** each rule (the restricted user, the permission set assignments, the three handed-over rows) is written once, so the two paths can't drift. It also avoids shell code to make `sf org create user` rerunnable.
+- **Origin:** speccy, user-agreed
