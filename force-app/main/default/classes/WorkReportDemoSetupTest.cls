@@ -3,6 +3,7 @@ private class WorkReportDemoSetupTest {
   private static final String TEST_FED_ID = 'wr-test-restricted-user';
 
   private static User runner() {
+    WorkReportDemoSetup.restrictedUserFederationId = TEST_FED_ID;
     return new User(Id = UserInfo.getUserId());
   }
 
@@ -23,7 +24,6 @@ private class WorkReportDemoSetupTest {
   }
 
   private static void setUpAndLoad() {
-    WorkReportDemoSetup.restrictedUserFederationId = TEST_FED_ID;
     System.runAs(runner()) {
       WorkReportDemoSetup.setUpUsers();
     }
@@ -34,7 +34,6 @@ private class WorkReportDemoSetupTest {
 
   @IsTest
   static void setUpUsersCreatesRestrictedUserOnce() {
-    WorkReportDemoSetup.restrictedUserFederationId = TEST_FED_ID;
     System.runAs(runner()) {
       WorkReportDemoSetup.setUpUsers();
       WorkReportDemoSetup.setUpUsers();
@@ -64,7 +63,6 @@ private class WorkReportDemoSetupTest {
 
   @IsTest
   static void setUpUsersReactivatesInactiveRestrictedUser() {
-    WorkReportDemoSetup.restrictedUserFederationId = TEST_FED_ID;
     System.runAs(runner()) {
       WorkReportDemoSetup.setUpUsers();
     }
@@ -88,7 +86,6 @@ private class WorkReportDemoSetupTest {
 
   @IsTest
   static void setUpUsersAddsMissingAdminAssignment() {
-    WorkReportDemoSetup.restrictedUserFederationId = TEST_FED_ID;
     System.runAs(runner()) {
       delete [
         SELECT Id
@@ -110,7 +107,6 @@ private class WorkReportDemoSetupTest {
 
   @IsTest
   static void loadDemoRecordsCreatesSixRecordsWithOwners() {
-    WorkReportDemoSetup.restrictedUserFederationId = TEST_FED_ID;
     System.runAs(runner()) {
       WorkReportDemoSetup.setUpUsers();
     }
@@ -201,7 +197,6 @@ private class WorkReportDemoSetupTest {
 
   @IsTest
   static void handOverFailsWhenDemoRecordsMissing() {
-    WorkReportDemoSetup.restrictedUserFederationId = TEST_FED_ID;
     System.runAs(runner()) {
       WorkReportDemoSetup.setUpUsers();
     }
@@ -257,7 +252,6 @@ private class WorkReportDemoSetupTest {
 
   @IsTest
   static void restrictedUserCannotRunSetup() {
-    WorkReportDemoSetup.restrictedUserFederationId = TEST_FED_ID;
     System.runAs(runner()) {
       WorkReportDemoSetup.setUpUsers();
     }
