@@ -72,11 +72,7 @@ private class WorkReportDemoSetupTest {
     }
     String message;
     System.runAs(runner()) {
-      try {
-        WorkReportDemoSetup.setUpUsers();
-      } catch (AuraHandledException e) {
-        message = e.getMessage();
-      }
+      message = captureSetUpUsersMessage();
     }
     Assert.areEqual(
       'The restricted demo user (' +
@@ -235,11 +231,7 @@ private class WorkReportDemoSetupTest {
     String message;
     System.runAs(runner()) {
       insert new Work_Report__c(Name = 'WR-001');
-      try {
-        WorkReportDemoSetup.handOverWorkReports();
-      } catch (WorkReportDemoSetup.DemoSetupException e) {
-        message = e.getMessage();
-      }
+      message = captureHandOverMessage();
     }
     Assert.areEqual(
       'Expected 3 demo Work Reports to hand over but found 1.',
@@ -257,11 +249,7 @@ private class WorkReportDemoSetupTest {
     }
     String message;
     System.runAs(runner()) {
-      try {
-        WorkReportDemoSetup.handOverWorkReports();
-      } catch (WorkReportDemoSetup.DemoSetupException e) {
-        message = e.getMessage();
-      }
+      message = captureHandOverMessage();
     }
     Assert.areEqual(
       'Expected exactly one active restricted user but found 0.',
@@ -322,6 +310,24 @@ private class WorkReportDemoSetupTest {
     );
   }
 
+  private static String captureSetUpUsersMessage() {
+    try {
+      WorkReportDemoSetup.setUpUsers();
+    } catch (Exception e) {
+      return e.getMessage();
+    }
+    return null;
+  }
+
+  private static String captureHandOverMessage() {
+    try {
+      WorkReportDemoSetup.handOverWorkReports();
+    } catch (Exception e) {
+      return e.getMessage();
+    }
+    return null;
+  }
+
   @IsTest
   static void restrictedUserCannotRunSetup() {
     setUpAndLoad();
@@ -331,11 +337,7 @@ private class WorkReportDemoSetupTest {
     String deleteMessage;
     String handOverMessage;
     System.runAs(restricted) {
-      try {
-        WorkReportDemoSetup.setUpUsers();
-      } catch (Exception e) {
-        setUpMessage = e.getMessage();
-      }
+      setUpMessage = captureSetUpUsersMessage();
       try {
         WorkReportDemoSetup.loadDemoRecords();
       } catch (Exception e) {
@@ -346,11 +348,7 @@ private class WorkReportDemoSetupTest {
       } catch (Exception e) {
         deleteMessage = e.getMessage();
       }
-      try {
-        WorkReportDemoSetup.handOverWorkReports();
-      } catch (Exception e) {
-        handOverMessage = e.getMessage();
-      }
+      handOverMessage = captureHandOverMessage();
     }
     Assert.isNotNull(
       setUpMessage,
