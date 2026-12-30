@@ -12,8 +12,6 @@ public with sharing class WorkReportDemoSetup {
     'WR-002',
     'WR-003'
   };
-  @TestVisible
-  private static Integer forcedRandomIndex;
 
   private static final String RESOURCE_NAME = 'WorkReportDemoData';
   private static final String ADMIN_PERMSET = 'Work_Report_Admin';
@@ -216,12 +214,7 @@ public with sharing class WorkReportDemoSetup {
     ];
     List<Work_Report__c> reports = new List<Work_Report__c>();
     for (Map<String, String> row : parseCsv(resource.Body.toString())) {
-      Work_Report__c report = toReport(row);
-      report.Status__c = pickRandom(Work_Report__c.Status__c);
-      report.Customer_Feedback__c = pickRandom(
-        Work_Report__c.Customer_Feedback__c
-      );
-      reports.add(report);
+      reports.add(toReport(row));
     }
     return reports;
   }
@@ -275,18 +268,5 @@ public with sharing class WorkReportDemoSetup {
       rows.add(row);
     }
     return rows;
-  }
-
-  @TestVisible
-  private static String pickRandom(Schema.SObjectField field) {
-    List<String> values = new List<String>();
-    for (Schema.PicklistEntry entry : field.getDescribe().getPicklistValues()) {
-      if (entry.isActive()) {
-        values.add(entry.getValue());
-      }
-    }
-    Integer seed = forcedRandomIndex ?? Crypto.getRandomInteger();
-    Integer index = Math.abs(Math.mod(seed, values.size()));
-    return values[index];
   }
 }

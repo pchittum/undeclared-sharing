@@ -179,52 +179,6 @@ private class WorkReportDemoSetupTest {
   }
 
   @IsTest
-  static void pickRandomReachesEveryActivePicklistValue() {
-    Assert.areEqual(
-      3,
-      assertAllValuesReachable(Work_Report__c.Status__c),
-      'Status should have three active values'
-    );
-    Assert.areEqual(
-      3,
-      assertAllValuesReachable(Work_Report__c.Customer_Feedback__c),
-      'Customer Feedback should have three active values'
-    );
-  }
-
-  private static Integer assertAllValuesReachable(Schema.SObjectField field) {
-    Set<String> expected = new Set<String>();
-    for (Schema.PicklistEntry entry : field.getDescribe().getPicklistValues()) {
-      if (entry.isActive()) {
-        expected.add(entry.getValue());
-      }
-    }
-    Set<String> actual = new Set<String>();
-    for (Integer i = 0; i < expected.size(); i++) {
-      WorkReportDemoSetup.forcedRandomIndex = i;
-      actual.add(WorkReportDemoSetup.pickRandom(field));
-    }
-    Assert.areEqual(
-      expected,
-      actual,
-      'Every active value should be reachable for ' + field
-    );
-    return actual.size();
-  }
-
-  @IsTest
-  static void pickRandomWithoutForcedIndexReturnsActiveValue() {
-    WorkReportDemoSetup.forcedRandomIndex = null;
-    Set<String> allowed = new Set<String>{ 'Draft', 'Revision', 'Approved' };
-    Assert.isTrue(
-      allowed.contains(
-        WorkReportDemoSetup.pickRandom(Work_Report__c.Status__c)
-      ),
-      'Random pick should be an active value'
-    );
-  }
-
-  @IsTest
   static void parseCsvReadsTheRealResource() {
     String body = [
         SELECT Body
