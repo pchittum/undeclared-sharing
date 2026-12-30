@@ -4,7 +4,9 @@
 
 ## Goal
 
-This spec sets up the org that the later omitted-sharing demo runs against. A class with omitted sharing is an Apex class that declares none of `with sharing`, `without sharing` or `inherited sharing`. Salesforce changed how those classes behave in API 67.0. The demo can only show that change if the org has records that a limited user can see and records they can't. This spec produces that org: a private Work Report object, a restricted user, and demo records split between that user and an admin. It's the first of four runs. The others are the demo Apex and its tests, the UI, and packaging.
+This spec produces the org that the later omitted-sharing demo runs against: a private Work Report object, a restricted user, and demo records split between that user and an admin. It is the first of four runs. The others are the demo Apex and its tests, the UI, and packaging.
+
+A class with omitted sharing is an Apex class that declares none of `with sharing`, `without sharing` or `inherited sharing`. Salesforce changed how those classes behave in API 67.0. The demo can only show that change if a limited user can see some records and not others.
 
 Two decisions shape the rest:
 
@@ -25,7 +27,11 @@ Two decisions shape the rest:
 - **A restricted user**, created in a scratch org by a script that assigns the custom profile and the permission set.
 - **Demo records**, some owned by the restricted user and some owned by an admin. With no other sharing, the restricted user sees only their own.
 - **A CSV file** holding the demo records, with no owner column. It's in version control and in the org as a static resource (a file stored in Salesforce and deployed as metadata). On the scratch org path, a documented step loads it as the admin after the user script, then makes the restricted user the owner of three records.
-- **A data generator**, made of an Apex class and a Lightning Web Component. An admin runs it from the Salesforce UI. It assigns the admin permission set to that admin, creates the restricted user if they don't exist, assigns the permission set, creates the demo records from the CSV static resource as the admin, giving each a random Status and Customer Feedback, then makes the restricted user the owner of three records.
+- **A data generator**, made of an Apex class and a Lightning Web Component. An admin runs it from the Salesforce UI. It:
+  - assigns the admin permission set to that admin;
+  - creates the restricted user if they don't exist and assigns the permission set;
+  - creates the demo records from the CSV static resource as the admin, giving each a random Status and Customer Feedback;
+  - makes the restricted user the owner of three records.
 - **Log in as for admins**, switched on by the scratch org definition for new scratch orgs, and by a deployable security setting for existing orgs. The setting is deployed from the unpackaged directory.
 - **A setup guide** in the README covering both paths, from an empty org to a restricted user who sees only their own records. It warns that rerunning setup deletes every Work Report in the org. On the package path it includes the manual steps a package can't do.
 
@@ -45,16 +51,19 @@ Two decisions shape the rest:
 - **License limits:** Developer Edition and scratch orgs come with only a few user licences. Setup creates exactly one restricted user, on a Salesforce Platform seat, which leaves the last free Salesforce seat untouched.
 - **Setup order:** on every data path, the admin has the admin permission set before any record is created, and the restricted user has their permission set before any record becomes theirs.
 - **No hardcoded IDs:** the step that makes the restricted user the owner of records finds that user by a fixed value on their user record, never by record ID or by a username tied to one org.
+- **Path parity:** the generator and the CSV load produce the same records and owners. Only the Status and Customer Feedback values differ.
+- **Reruns:** a rerun deletes every Work Report in the org, including any that setup didn't create.
 
 ## Completion criteria
 
 - [ ] After a source deploy and the documented scratch org steps, the Work Report org-wide default is Private for internal and external access.
 - [ ] Logged in as the restricted user, a list of Work Reports shows exactly the records they own.
-- [ ] Logged in as the restricted user, Customer Feedback is visible on their own records and can't be edited, while Status can be. A record they create gets Status Draft.
+- [ ] Logged in as the restricted user, Customer Feedback is visible on their own records and can't be edited.
+- [ ] Logged in as the restricted user, Status can be edited, and a record they create gets Status Draft.
 - [ ] Logged in as an admin, all demo records are visible, and Customer Feedback can be edited.
 - [ ] An admin can Log in as the restricted user without that user granting access first.
-- [ ] Running the generator in an org with the metadata deployed and no demo data produces the restricted user with the permission set, and the same records, owners and field values as the CSV path, apart from Status and Customer Feedback.
-- [ ] After a second run of the generator or the CSV load, the org holds exactly the demo records, even if other Work Reports existed before.
+- [ ] Running the generator in an org with the metadata deployed and no demo data produces the restricted user with the permission set, and the same records and owners as the CSV path.
+- [ ] After a second run of the generator or the CSV load, the org holds exactly the demo records.
 - [ ] A second run of the generator or the user script leaves exactly one restricted user.
 - [ ] The generator draws each Status and Customer Feedback value at random from the field's picklist values, and every picklist value can occur.
 - [ ] The generator can't be run by the restricted user.
