@@ -1,6 +1,5 @@
 /**
  * Sets up the Work Report demo: the restricted user, its permission sets and the demo records.
- * Called by the workReportDemoSetup LWC and by the anonymous Apex scripts in scripts/apex.
  * Every query and DML statement runs in user mode, and only an admin with Manage Users may run it.
  */
 public with sharing class WorkReportDemoSetup {
