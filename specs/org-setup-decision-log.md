@@ -69,12 +69,12 @@ Two spikes answered the draft's open questions and changed the spec:
 - **Why:** run 4 packages this work. The readability pass noticed the spec states this as a lead decision but never gave it an entry. It comes from the brief, which asks for distribution as an unlocked package.
 - **Origin:** User
 
-## Review: setup reactivates an inactive restricted user
+## Review: setup stops on an inactive restricted user
 
-- **Proposed:** the code reviewer found that if someone deactivated the demo user, a rerun of setup reported success and the record load then failed.
-- **Decided:** `setUpUsers` reactivates the user. The README, the generator's banner and the user script say so, and the licence note covers it.
-- **Why:** it keeps setup safe to rerun without a manual step. The cost is that setup takes a Platform licence back from someone who freed it on purpose.
-- **Origin:** speccy, alone
+- **Proposed:** the code reviewer found that if someone deactivated the demo user, a rerun of setup reported success and the record load then failed. speccy's fix made setup reactivate the user automatically.
+- **Decided:** setup doesn't reactivate. It stops with a message naming the user and asks the admin to reactivate them in Setup > Users, then rerun. The README, the generator's banner and the user script say so.
+- **Why:** the user, at wrap-up: "If there's a good reason for the user to be deactivated it would be impossible for the setup process to know that and activating a user without the knowledge of the admin seems against good governance."
+- **Origin:** User (overrode speccy's autonomous call)
 
 ## Review: smaller calls made without a gate
 
@@ -82,3 +82,9 @@ Two spikes answered the draft's open questions and changed the spec:
 - **CSV files are forced to LF line endings** (`.gitattributes`), so a Windows checkout doesn't break the CLI load. Origin: speccy, alone.
 - **The Low ApexDoc warning on `DemoSetupException` is accepted.** Round 1 removed a comment that only restated the class name, and that brought the warning back. Two lenses disagreed. Low findings don't fail the gate, and a comment that lists every failure condition would drift. Origin: speccy, alone.
 - **Deferred to the user:** tests that need a free Platform seat, and the profile lookup by its English name. Both are design choices. See `.speccy/org-setup-20261230-1127/deferred.md`. Origin: speccy, alone.
+
+## Wrap-up: test try/catch blocks share two capture helpers
+
+- **Proposed:** round 3's codebase-fit lens wanted one helper for the four copy-pasted reject blocks in `restrictedUserCannotRunSetup`. It was left unaddressed at the round cap, because no later round would check the extraction.
+- **Decided:** the user's inactive-user change pushed the test class to a Moderate cyclomatic complexity finding. Two capture helpers (`captureSetUpUsersMessage`, `captureHandOverMessage`) now replace five inline try/catch blocks. That clears the Moderate finding, and every assertion is unchanged. An assertion helper, the original suggestion, was tried and dropped because it raised complexity. speccy read the diff in place of a review round.
+- **Origin:** speccy, alone
