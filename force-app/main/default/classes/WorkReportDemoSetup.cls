@@ -46,10 +46,10 @@ public with sharing class WorkReportDemoSetup {
   public static Integer loadDemoRecords() {
     try {
       requireManageUsers();
-      deleteAllWorkReports();
+      deleteReports();
       List<Work_Report__c> reports = buildReports();
       insert as user reports;
-      handOverWorkReports();
+      handOver();
       return reports.size();
     } catch (Exception e) {
       throw auraError(e);
@@ -59,6 +59,16 @@ public with sharing class WorkReportDemoSetup {
   /** Deletes every Work Report the running user can see. */
   public static void deleteAllWorkReports() {
     requireManageUsers();
+    deleteReports();
+  }
+
+  /** Makes the restricted user the owner of WR-001 to WR-003. */
+  public static void handOverWorkReports() {
+    requireManageUsers();
+    handOver();
+  }
+
+  private static void deleteReports() {
     List<Work_Report__c> reports = [
       SELECT Id
       FROM Work_Report__c
@@ -67,9 +77,7 @@ public with sharing class WorkReportDemoSetup {
     delete as user reports;
   }
 
-  /** Makes the restricted user the owner of WR-001 to WR-003. */
-  public static void handOverWorkReports() {
-    requireManageUsers();
+  private static void handOver() {
     List<User> restricted = [
       SELECT Id
       FROM User
