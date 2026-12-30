@@ -28,7 +28,7 @@ Run these commands in order.
    sf project deploy start --wait 10
    ```
 
-3. Assign the permission sets and create the restricted user, or reactivate it if it's inactive. This is a separate transaction from the records.
+3. Assign the permission sets and create the restricted user. If the user is inactive, setup stops and asks the admin to reactivate them. This is a separate transaction from the records.
 
    ```bash
    sf apex run --file scripts/apex/setup-users.apex
@@ -65,12 +65,12 @@ Use this path in a Developer Edition org or any org where the package is install
 3. Go to Setup > Sharing Settings and check that Work Report's default internal and external access is Private. Set it if it isn't.
 4. Open the **Work Report Demo Setup** tab from the App Launcher and click **Set up demo data**. It does the following:
    - Assigns the admin permission set (already done in step 2).
-   - Creates the restricted user if missing, or reactivates it if inactive, with Work Report User.
+   - Creates the restricted user if missing, with Work Report User. If the user is inactive, setup stops and asks the admin to reactivate them.
    - Deletes every Work Report.
    - Loads the six records from the `WorkReportDemoData` static resource.
    - Hands WR-001 to WR-003 to the restricted user.
 
-The org needs a free Salesforce Platform user licence for the restricted user, whether setup creates it or reactivates it. If there isn't one, the generator shows a licence error.
+The org needs a free Salesforce Platform user licence for the restricted user that setup creates. If there isn't one, the generator shows a licence error. If the restricted user is inactive, setup stops and an admin must reactivate them in Setup > Users first.
 
 Then go to Setup > Users, find "Demo Restricted" and click Login.
 
