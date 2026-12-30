@@ -151,8 +151,7 @@ private class WorkReportDemoSetupTest {
     Assert.areEqual(6, reports.size(), 'Exactly six Work Reports should exist');
     assertCsvValues(reports);
     for (Work_Report__c report : reports) {
-      Id expected = new Set<String>{ 'WR-001', 'WR-002', 'WR-003' }
-          .contains(report.Name)
+      Id expected = WorkReportDemoSetup.HAND_OVER_NAMES.contains(report.Name)
         ? restrictedId
         : UserInfo.getUserId();
       Assert.areEqual(
