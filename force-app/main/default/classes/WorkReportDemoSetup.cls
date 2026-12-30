@@ -160,13 +160,17 @@ public with sharing class WorkReportDemoSetup {
 
   private static Id findOrCreateRestrictedUser(Id runningUserId) {
     List<User> existing = [
-      SELECT Id
+      SELECT Id, IsActive
       FROM User
       WHERE FederationIdentifier = :restrictedUserFederationId
       WITH USER_MODE
       LIMIT 1
     ];
     if (!existing.isEmpty()) {
+      if (!existing[0].IsActive) {
+        existing[0].IsActive = true;
+        update as user existing[0];
+      }
       return existing[0].Id;
     }
     User running = [

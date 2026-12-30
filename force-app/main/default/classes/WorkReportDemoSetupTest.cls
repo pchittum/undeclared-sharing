@@ -63,6 +63,30 @@ private class WorkReportDemoSetupTest {
   }
 
   @IsTest
+  static void setUpUsersReactivatesInactiveRestrictedUser() {
+    WorkReportDemoSetup.restrictedUserFederationId = TEST_FED_ID;
+    System.runAs(runner()) {
+      WorkReportDemoSetup.setUpUsers();
+    }
+    User restricted = restrictedUsers()[0];
+    System.runAs(runner()) {
+      update new User(Id = restricted.Id, IsActive = false);
+    }
+    System.runAs(runner()) {
+      WorkReportDemoSetup.setUpUsers();
+    }
+    Assert.isTrue(
+      [SELECT IsActive FROM User WHERE Id = :restricted.Id].IsActive,
+      'setUpUsers should reactivate the restricted user'
+    );
+    Integer loaded;
+    System.runAs(runner()) {
+      loaded = WorkReportDemoSetup.loadDemoRecords();
+    }
+    Assert.areEqual(6, loaded, 'loadDemoRecords should succeed afterwards');
+  }
+
+  @IsTest
   static void setUpUsersKeepsExistingAdminAssignment() {
     WorkReportDemoSetup.restrictedUserFederationId = TEST_FED_ID;
     PermissionSet adminSet = [
