@@ -22,8 +22,8 @@ public with sharing class WorkReportDemoSetup {
   }
 
   /**
-   * Gives the running user Work_Report_Admin, creates the restricted user if missing and
-   * gives it Work_Report_User. Safe to run repeatedly.
+   * Gives the running user Work_Report_Admin, creates the restricted user if missing
+   * or reactivates it if inactive, and gives it Work_Report_User. Safe to run repeatedly.
    */
   @AuraEnabled
   public static void setUpUsers() {
