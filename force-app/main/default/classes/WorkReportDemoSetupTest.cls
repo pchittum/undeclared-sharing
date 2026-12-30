@@ -185,14 +185,31 @@ private class WorkReportDemoSetupTest {
     for (Work_Report__c report : reports) {
       byName.put(report.Name, report);
     }
-    Assert.areEqual('Revision', byName.get('WR-002').Status__c);
-    Assert.areEqual('Negative', byName.get('WR-002').Customer_Feedback__c);
+    Assert.areEqual(
+      'Revision',
+      byName.get('WR-002').Status__c,
+      'WR-002 Status__c should be Revision'
+    );
+    Assert.areEqual(
+      'Negative',
+      byName.get('WR-002').Customer_Feedback__c,
+      'WR-002 Customer_Feedback__c should be Negative'
+    );
     Assert.areEqual(
       Date.newInstance(2026, 11, 9),
-      byName.get('WR-002').Report_Date__c
+      byName.get('WR-002').Report_Date__c,
+      'WR-002 Report_Date__c should be 2026-11-09'
     );
-    Assert.areEqual('Approved', byName.get('WR-005').Status__c);
-    Assert.areEqual('Positive', byName.get('WR-005').Customer_Feedback__c);
+    Assert.areEqual(
+      'Approved',
+      byName.get('WR-005').Status__c,
+      'WR-005 Status__c should be Approved'
+    );
+    Assert.areEqual(
+      'Positive',
+      byName.get('WR-005').Customer_Feedback__c,
+      'WR-005 Customer_Feedback__c should be Positive'
+    );
   }
 
   @IsTest
