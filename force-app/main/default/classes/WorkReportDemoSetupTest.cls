@@ -158,14 +158,17 @@ private class WorkReportDemoSetupTest {
     }
   }
 
-  private static List<Map<String, String>> demoCsvRows() {
-    String body = [
+  private static String demoCsvBody() {
+    return [
         SELECT Body
         FROM StaticResource
         WHERE Name = :WorkReportDemoSetup.RESOURCE_NAME
       ]
       .Body.toString();
-    return WorkReportDemoSetup.parseCsv(body);
+  }
+
+  private static List<Map<String, String>> demoCsvRows() {
+    return WorkReportDemoSetup.parseCsv(demoCsvBody());
   }
 
   private static void assertCsvValues(List<Work_Report__c> reports) {
@@ -259,6 +262,16 @@ private class WorkReportDemoSetupTest {
         'WR-00' + (i + 1),
         rows[i].get('Name'),
         'Rows should be in order'
+      );
+    }
+  }
+
+  @IsTest
+  static void demoCsvHasNoQuotedFields() {
+    System.runAs(runner()) {
+      Assert.isFalse(
+        demoCsvBody().contains('"'),
+        'The demo CSV contains a double quote, but parseCsv does not support quoted fields'
       );
     }
   }
