@@ -252,28 +252,44 @@ private class WorkReportDemoSetupTest {
 
   @IsTest
   static void restrictedUserCannotRunSetup() {
-    System.runAs(runner()) {
-      WorkReportDemoSetup.setUpUsers();
-    }
+    setUpAndLoad();
     User restricted = restrictedUsers()[0];
-    Boolean setUpThrown = false;
-    Boolean loadThrown = false;
+    String setUpMessage;
+    String loadMessage;
     System.runAs(restricted) {
       try {
         WorkReportDemoSetup.setUpUsers();
       } catch (Exception e) {
-        setUpThrown = true;
+        setUpMessage = e.getMessage();
       }
       try {
         WorkReportDemoSetup.loadDemoRecords();
       } catch (Exception e) {
-        loadThrown = true;
+        loadMessage = e.getMessage();
       }
     }
-    Assert.isTrue(setUpThrown, 'setUpUsers should reject the restricted user');
+    Assert.isNotNull(
+      setUpMessage,
+      'setUpUsers should reject the restricted user'
+    );
     Assert.isTrue(
-      loadThrown,
+      setUpMessage.contains('Manage Users'),
+      'setUpUsers should fail on the Manage Users check but said: ' +
+      setUpMessage
+    );
+    Assert.isNotNull(
+      loadMessage,
       'loadDemoRecords should reject the restricted user'
+    );
+    Assert.isTrue(
+      loadMessage.contains('Manage Users'),
+      'loadDemoRecords should fail on the Manage Users check but said: ' +
+      loadMessage
+    );
+    Assert.areEqual(
+      6,
+      [SELECT COUNT() FROM Work_Report__c],
+      'The rejected call should leave the demo records untouched'
     );
   }
 
