@@ -121,6 +121,7 @@ public with sharing class WorkReportDemoSetup {
           WHERE
             AssigneeId = :UserInfo.getUserId()
             AND PermissionSet.PermissionsManageUsers = TRUE
+            AND IsActive = TRUE
           WITH USER_MODE
           LIMIT 1
         ]
