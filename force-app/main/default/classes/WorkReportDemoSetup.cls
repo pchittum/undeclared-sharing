@@ -18,7 +18,6 @@ public with sharing class WorkReportDemoSetup {
   private static final String USER_PERMSET = 'Work_Report_User';
   private static final String PROFILE_NAME = 'Standard Platform User';
 
-  /** Raised when the demo setup can't proceed. */
   public class DemoSetupException extends Exception {
   }
 
