@@ -11,3 +11,12 @@ The user then gave the setup details:
 - the object name, Work Report, and its four fields
 - Status as the field with restricted field-level security
 - CSV files for source deploys, and an Apex and LWC data generator for package installs
+
+## Spikes before the first read
+
+Two spikes answered the draft's open questions and changed the spec:
+
+- **An unlocked package can't create a profile.** The first draft gave the restricted user a custom profile on both paths. Now the custom profile lives outside the package directory. The generator falls back to Standard Platform User when the custom profile isn't in the org.
+- **`sf org create user` runs only against scratch orgs.** The first draft had the CSV path work in any org. Now it's scratch orgs only, and the generator also creates the restricted user.
+- **Log in as is off by default.** The first draft turned it on "wherever an org setting allows it". Now it's set in the scratch org definition and a deployable security setting, with a manual step for package installs.
+- **The CSV files need a stable key to rerun without duplicates.** That added a fifth field, Demo Key.

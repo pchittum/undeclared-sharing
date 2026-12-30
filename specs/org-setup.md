@@ -8,8 +8,8 @@ This spec sets up the org that the later omitted-sharing demo runs against. A cl
 
 Two decisions shape the rest:
 
-- **Two ways to set up, one result.** A source deploy loads the demo records from CSV files. A package install creates them from a generator that an admin runs in the org. Both must produce the same records with the same owners.
-- **Everything that can be packaged must be.** Part 4 builds an unlocked package from this metadata. Anything a package can't carry needs another way to get into the org.
+- **Two ways to set up.** In a scratch org, a script creates the restricted user and CSV files load the demo records. In any other org, including one with the package installed, an admin runs a generator that creates the user and the records. Both leave the same records with the same owners.
+- **Everything that can be packaged must be.** Part 4 builds an unlocked package from `force-app`. The custom profile and the org security setting can't go in a package, so they live in a separate directory that is deployed but never packaged.
 
 ## Deliverables
 
@@ -18,42 +18,49 @@ Two decisions shape the rest:
   - Status (picklist: Draft, Revision, Approved; defaults to Draft)
   - Description (text)
   - Notes (long text)
-- **A restricted user** with their own custom profile and a permission set. The permission set lets them read, create and edit Work Reports. They can read Status but can't edit it.
+  - Demo Key (a unique external ID that identifies each demo record across orgs)
+- **A permission set** that lets the restricted user read, create and edit Work Reports. They can read Status but can't edit it. It also gives them the Work Report tab.
+- **A custom profile** for the restricted user, on the Salesforce Platform licence, granting no access to Work Report itself. It's deployed from the unpackaged directory.
+- **A restricted user**, created in a scratch org by a script that assigns the custom profile and the permission set.
 - **Demo records**, some owned by the restricted user and some owned by an admin. With no other sharing, the restricted user sees only their own.
-- **CSV files** in version control holding the demo records, loaded into a scratch org by a documented step after a source deploy.
-- **A data generator**, made of an Apex class and a Lightning Web Component. An admin runs it from the Salesforce UI after installing the package, and it creates the same demo records as the CSV files.
-- **A setup guide** in the README covering both paths, from an empty org to a restricted user who sees only their own records.
+- **CSV files** in version control holding the demo records, loaded by a documented step after the user script.
+- **A data generator**, made of an Apex class and a Lightning Web Component. An admin runs it from the Salesforce UI. It creates the restricted user if they don't exist, assigns the permission set, and creates the same demo records as the CSV files.
+- **Log in as for admins**, switched on by the scratch org definition for new scratch orgs, and by a deployable security setting for existing orgs.
+- **A setup guide** in the README covering both paths, from an empty org to a restricted user who sees only their own records. On the package path it includes the manual steps a package can't do.
 
 ## Scope boundaries
 
 - No Apex that demonstrates the sharing change, and no tests of it. That's run 2.
 - No demo UI beyond the generator. That's run 3.
-- No package creation, versioning or install testing. That's run 4. This run only keeps the metadata packageable.
+- No package creation, versioning or install testing. That's run 4. This run only keeps `force-app` packageable.
 - No sharing rules, role hierarchy, teams or manual shares. Record ownership is the only thing that grants access.
 - No permission set groups, Experience Cloud users or external sharing beyond setting the external default to Private.
+- The CSV path works in scratch orgs only. The command that creates its user runs only against scratch orgs.
 
 ## Constraints
 
-- **Package directory:** everything in `force-app` must be a metadata type that unlocked packages support. Anything else lives in a separate directory that is never packaged.
-- **License limits:** Developer Edition and scratch orgs come with only a few user licenses. Setup creates exactly one restricted user, and that user needs a license that allows custom objects.
-- **No hardcoded IDs:** the CSV files, scripts and generator refer to the restricted user and the admin by something that holds in any org, not by record ID or by a username tied to one org.
-- **Rerunning setup:** running the generator or the CSV load a second time leaves the same set of demo records. It doesn't create duplicates.
+- **Package directory:** everything in `force-app` must be a metadata type that unlocked packages support. The custom profile and the security setting live in a directory that `sfdx-project.json` deploys but never packages.
+- **Profiles:** an unlocked package can't create a profile, and packaged profile settings only land on profiles that already exist. So all Work Report access comes from the permission set, never from a profile.
+- **License limits:** Developer Edition and scratch orgs come with only a few user licences. Setup creates exactly one restricted user, on a Salesforce Platform seat, which leaves the last free Salesforce seat untouched.
+- **No hardcoded IDs:** the CSV files, scripts and generator identify the restricted user by a fixed value on their user record, never by record ID or by a username tied to one org. Admin records have no owner in the data; the user who loads them owns them.
+- **Rerunning setup:** running the generator, the user script or the CSV load a second time leaves the same user and the same set of demo records. Nothing is duplicated.
 
 ## Completion criteria
 
-- [ ] In a fresh scratch org, the deploy and the documented data steps leave the Work Report org-wide default at Private for internal and external access.
+- [ ] After a source deploy and the documented scratch org steps, the Work Report org-wide default is Private for internal and external access.
 - [ ] Logged in as the restricted user, a list of Work Reports shows exactly the records they own.
 - [ ] Logged in as the restricted user, Status is visible on their own records and can't be edited. A record they create gets Status Draft.
 - [ ] Logged in as an admin, all demo records are visible, and Status can be edited.
-- [ ] Running the generator in an org with the metadata deployed and no demo records produces the same records, owners and field values as the CSV load.
-- [ ] Running the generator or the CSV load a second time leaves the record count unchanged.
+- [ ] An admin can Log in as the restricted user without that user granting access first.
+- [ ] Running the generator in an org with the metadata deployed and no demo data produces the restricted user with the permission set, and the same records, owners and field values as the CSV path.
+- [ ] Running the generator, the user script or the CSV load a second time leaves the user count and the record count unchanged.
 - [ ] The generator can't be run by the restricted user.
-- [ ] Every component in `force-app` is a metadata type that unlocked packages support.
+- [ ] Every component in `force-app` is a metadata type that unlocked packages support, and the custom profile and security setting are outside it.
 - [ ] Every check in `AGENTS.md` passes, including coverage of at least 75% for the generator's Apex.
 
 ## Decisions & rationale
 
-- **Decision:** One custom object, Work Report, with four fields: Report Date, Status, Description and Notes.
+- **Decision:** One custom object, Work Report, with Report Date, Status, Description and Notes.
   - **Alternatives:** a standard object such as Account.
   - **Why:** the input specified it. A custom object's org-wide default also ships with its definition, while a standard object's sharing settings are org configuration.
   - **Origin:** User
@@ -61,10 +68,18 @@ Two decisions shape the rest:
   - **Alternatives:** hide a field from the restricted user entirely.
   - **Why:** the input specified it. It also matches the story: the author drafts the report, and someone else changes its status.
   - **Origin:** User
-- **Decision:** Source deploys load data from CSV files. Package installs create it with an Apex class and an LWC that an admin runs.
+- **Decision:** Scratch orgs load data from CSV files. Other orgs, including package installs, use an Apex class and an LWC that an admin runs.
   - **Alternatives:** one mechanism for both paths.
   - **Why:** the input specified it. An unlocked package can't carry records, and CSV files can't be loaded by a package install.
   - **Origin:** User
+- **Decision:** When the generator creates the restricted user, it gives them the custom profile if it's in the org, and Standard Platform User if it isn't.
+  - **Alternatives:** always use Standard Platform User; or make the admin clone a profile by hand before running the generator.
+  - **Why:** a package install can't bring the custom profile, but an org with a source deploy has it. Falling back to Standard Platform User keeps the same licence. Since all access comes from the permission set, the user sees the same records either way.
+  - **Origin:** speccy, proposed
+- **Decision:** A fifth field, Demo Key, gives each demo record a fixed identity.
+  - **Alternatives:** match existing records by name or description.
+  - **Why:** reruns must not duplicate records, and both the CSV load and the generator need a stable key to update instead of insert. Names can be edited in the UI.
+  - **Origin:** speccy, proposed
 - **Decision:** Ownership is the only source of access. There are no sharing rules, roles or manual shares.
   - **Alternatives:** add a manually shared record so the demo shows a third case: visible but not owned.
   - **Why:** owned versus not owned is enough to show the sharing change. Each extra access path is something runs 2 and 3 would also have to explain.
@@ -74,13 +89,14 @@ Two decisions shape the rest:
 
 - The setup creates six demo records: three owned by the restricted user and three owned by the admin who runs setup. They cover all three Status values.
 - The admin who runs setup owns the admin records. No second admin user is created.
-- The demo is explored by an admin using Log in as on the restricted user, so that user needs no password. Setup turns on Log in as wherever an org setting allows it.
-- The permission set grants object and field access. The custom profile grants as little as its license allows.
-- A custom tab for Work Report is part of the metadata, so both users can reach the records in the UI.
+- The demo is explored by an admin using Log in as on the restricted user, so that user needs no password.
+- On the package path, turning on Log in as is a manual Setup step in the README.
+- A new Developer Edition has a free Salesforce Platform seat. This scratch org has three, but no official source gives the count for a signed-up Developer Edition.
 - The generator lives on a page that only admins can reach. The page type is a plan choice.
 
 ## Open questions
 
-- **Can an unlocked package create a custom profile?** If not, the package path needs another way to give the restricted user a profile, or it gives that user a standard profile. This changes Deliverables.
-- **Who creates the restricted user on each path?** A package can't contain users. On the source path a script could create the user. On the package path the generator may have to, which affects which profile that user can get.
-- **Which licenses are free** in this scratch org and in a new Developer Edition, and does one of them allow custom objects?
+Run 4 settles both of these by installing the package. They can't be tested here without creating a package version.
+
+- **Does installing the package set the Work Report org-wide default to Private?** The docs confirm the object is packageable but don't say which default it gets on install. If it doesn't, the package path needs a manual Setup step.
+- **Does the Status picklist keep its Draft default after a package install?** Nothing suggests the default is lost, but no source confirms it's kept.
