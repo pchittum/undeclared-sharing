@@ -32,9 +32,8 @@ Run these after every change. All of them must pass before work counts as done.
 Notes:
 
 - **Fixing formatting:** `npm run prettier` rewrites files in place. Run it, then run `prettier:verify` again.
-- **The lint and Jest flags are needed** because `force-app` has no JavaScript or Jest tests yet. Without the flags, both commands exit with an error when there's nothing to check. The table calls `sfdx-lwc-jest` directly because `npm test` doesn't pass the flag through to Jest.
+- **The lint and Jest flags are needed** so the commands don't exit with an error in a checkout that has no JavaScript or Jest tests to match. The table calls `sfdx-lwc-jest` directly because `npm test` doesn't pass the flag through to Jest.
 - **Apex tests run against the org, not your files.** Deploy first, then run the tests, so they test what you just wrote.
-- **Until the first Apex test class exists**, the Apex test command fails with `No tests found for category: Apex`. That's expected and doesn't count as a failure.
 - **Coverage:** each Apex class and trigger needs at least 75% test coverage. Production deploys require that.
 - **The pre-commit hook** (husky plus lint-staged) formats staged files with Prettier, lints staged JavaScript and runs related LWC tests. Don't bypass it with `--no-verify`.
 
