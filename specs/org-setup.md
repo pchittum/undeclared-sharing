@@ -8,7 +8,7 @@ This spec sets up the org that the later omitted-sharing demo runs against. A cl
 
 Two decisions shape the rest:
 
-- **Two ways to set up.** In a scratch org, a script creates the restricted user and CSV files load the demo records. In any other org, including one with the package installed, an admin runs a generator that creates the user and the records. Both leave the same records with the same owners.
+- **Two ways to set up, one data file.** In a scratch org, a script creates the restricted user and a CSV file loads the demo records. In any other org, including one with the package installed, an admin runs a generator that creates the user and loads the same CSV, which ships in the org as a static resource. Both leave the same records with the same owners.
 - **Everything that can be packaged must be.** Part 4 builds an unlocked package from `force-app`. The custom profile and the org security setting can't go in a package, so they live in a separate directory that is deployed but never packaged.
 
 ## Deliverables
@@ -18,12 +18,13 @@ Two decisions shape the rest:
   - Status (picklist: Draft, Revision, Approved; defaults to Draft)
   - Description (text)
   - Notes (long text)
-- **A permission set** that lets the restricted user read, create and edit Work Reports. They can read Status but can't edit it. It also gives them the Work Report tab.
+  - Customer Feedback (picklist: Positive, Neutral, Negative; no default)
+- **A permission set** that lets the restricted user read, create and edit Work Reports. They can read Customer Feedback but can't edit it. It also gives them the Work Report tab.
 - **A custom profile** for the restricted user, on the Salesforce Platform licence, granting no access to Work Report itself. It's deployed from the unpackaged directory.
 - **A restricted user**, created in a scratch org by a script that assigns the custom profile and the permission set.
 - **Demo records**, some owned by the restricted user and some owned by an admin. With no other sharing, the restricted user sees only their own.
-- **CSV files** in version control holding the demo records, loaded by a documented step after the user script.
-- **A data generator**, made of an Apex class and a Lightning Web Component. An admin runs it from the Salesforce UI. It creates the restricted user if they don't exist, assigns the permission set, and creates the same demo records as the CSV files.
+- **A CSV file** holding the demo records. It's in version control and in the org as a static resource (a file stored in Salesforce and deployed as metadata). On the scratch org path, a documented step loads it after the user script.
+- **A data generator**, made of an Apex class and a Lightning Web Component. An admin runs it from the Salesforce UI. It creates the restricted user if they don't exist, assigns the permission set, and creates the demo records from the CSV static resource, giving each a random Status and Customer Feedback.
 - **Log in as for admins**, switched on by the scratch org definition for new scratch orgs, and by a deployable security setting for existing orgs.
 - **A setup guide** in the README covering both paths, from an empty org to a restricted user who sees only their own records. On the package path it includes the manual steps a package can't do.
 
@@ -41,36 +42,41 @@ Two decisions shape the rest:
 - **Package directory:** everything in `force-app` must be a metadata type that unlocked packages support. The custom profile and the security setting live in a directory that `sfdx-project.json` deploys but never packages.
 - **Profiles:** an unlocked package can't create a profile, and packaged profile settings only land on profiles that already exist. So all Work Report access comes from the permission set, never from a profile.
 - **License limits:** Developer Edition and scratch orgs come with only a few user licences. Setup creates exactly one restricted user, on a Salesforce Platform seat, which leaves the last free Salesforce seat untouched.
-- **No hardcoded IDs:** the CSV files, scripts and generator identify the restricted user by a fixed value on their user record, never by record ID or by a username tied to one org. Admin records have no owner in the data; the user who loads them owns them.
+- **No hardcoded IDs:** the CSV file, scripts and generator identify the restricted user by a fixed value on their user record, never by record ID or by a username tied to one org. Admin records have no owner in the data; the user who loads them owns them.
 - **Rerunning setup:** a second run of the generator or the CSV load deletes every Work Report in the org, including any made outside setup, then loads the demo set again. The README warns about this. A second run of the generator or the user script reuses the existing restricted user.
 
 ## Completion criteria
 
 - [ ] After a source deploy and the documented scratch org steps, the Work Report org-wide default is Private for internal and external access.
 - [ ] Logged in as the restricted user, a list of Work Reports shows exactly the records they own.
-- [ ] Logged in as the restricted user, Status is visible on their own records and can't be edited. A record they create gets Status Draft.
-- [ ] Logged in as an admin, all demo records are visible, and Status can be edited.
+- [ ] Logged in as the restricted user, Customer Feedback is visible on their own records and can't be edited, while Status can be. A record they create gets Status Draft.
+- [ ] Logged in as an admin, all demo records are visible, and Customer Feedback can be edited.
 - [ ] An admin can Log in as the restricted user without that user granting access first.
-- [ ] Running the generator in an org with the metadata deployed and no demo data produces the restricted user with the permission set, and the same records, owners and field values as the CSV path.
+- [ ] Running the generator in an org with the metadata deployed and no demo data produces the restricted user with the permission set, and the same records, owners and field values as the CSV path, apart from Status and Customer Feedback.
 - [ ] After a second run of the generator or the CSV load, the org holds exactly the demo records, even if other Work Reports existed before.
 - [ ] A second run of the generator or the user script leaves exactly one restricted user.
+- [ ] Across generator runs, Status and Customer Feedback values vary between records and between runs, and every value is one of the field's picklist values.
 - [ ] The generator can't be run by the restricted user.
 - [ ] Every component in `force-app` is a metadata type that unlocked packages support, and the custom profile and security setting are outside it.
 - [ ] Every check in `AGENTS.md` passes, including coverage of at least 75% for the generator's Apex.
 
 ## Decisions & rationale
 
-- **Decision:** One custom object, Work Report, with Report Date, Status, Description and Notes.
+- **Decision:** One custom object, Work Report, with Report Date, Status, Description, Notes and Customer Feedback.
   - **Alternatives:** a standard object such as Account.
   - **Why:** the input specified it. A custom object's org-wide default also ships with its definition, while a standard object's sharing settings are org configuration.
   - **Origin:** User
-- **Decision:** Status is the field with restricted field-level security. It defaults to Draft, and the restricted user can read it but not edit it.
-  - **Alternatives:** hide a field from the restricted user entirely.
-  - **Why:** the input specified it. It also matches the story: the author drafts the report, and someone else changes its status.
+- **Decision:** Customer Feedback is the field with restricted field-level security. The restricted user can read it but not edit it; admins can edit it. Status stays editable by both.
+  - **Alternatives:** make Status read-only for the restricted user; hide a field from them entirely.
+  - **Why:** the input specified it. Feedback comes from someone other than the report's author, so the author seeing but not changing it fits the story.
   - **Origin:** User
-- **Decision:** Scratch orgs load data from CSV files. Other orgs, including package installs, use an Apex class and an LWC that an admin runs.
-  - **Alternatives:** one mechanism for both paths.
-  - **Why:** the input specified it. An unlocked package can't carry records, and CSV files can't be loaded by a package install.
+- **Decision:** Scratch orgs load data from a CSV file. Other orgs, including package installs, use an Apex class and an LWC that an admin runs. The generator reads the same CSV from a static resource.
+  - **Alternatives:** one mechanism for both paths; or demo records written into the generator's code.
+  - **Why:** the input specified it. An unlocked package can't carry records, but it can carry a static resource, so one file defines the demo data on both paths.
+  - **Origin:** User
+- **Decision:** The generator gives each record a random Status and Customer Feedback.
+  - **Alternatives:** fixed values from the CSV file.
+  - **Why:** the input specified it.
   - **Origin:** User
 - **Decision:** When the generator creates the restricted user, it gives them the custom profile if it's in the org, and Standard Platform User if it isn't.
   - **Alternatives:** always use Standard Platform User; or make the admin clone a profile by hand before running the generator.
@@ -87,7 +93,8 @@ Two decisions shape the rest:
 
 ## Assumptions
 
-- The setup creates six demo records: three owned by the restricted user and three owned by the admin who runs setup. They cover all three Status values.
+- The setup creates six demo records: three owned by the restricted user and three owned by the admin who runs setup.
+- Randomness applies to the generator only. The CSV file holds Status and Customer Feedback values picked at random when it was written, and the scratch org path loads them as they are.
 - The admin who runs setup owns the admin records. No second admin user is created.
 - The demo is explored by an admin using Log in as on the restricted user, so that user needs no password.
 - On the package path, turning on Log in as is a manual Setup step in the README.

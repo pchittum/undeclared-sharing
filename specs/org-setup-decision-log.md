@@ -27,3 +27,10 @@ Two spikes answered the draft's open questions and changed the spec:
 - **Decided:** a rerun deletes every Work Report in the org, then loads the demo set again. Work Report keeps its four fields.
 - **Why:** the user asked why a demo object can't simply be wiped and repopulated. That's simpler, needs no extra field, and returns the org to exactly the demo set. The restricted user still needs a fixed value on their user record, so the CSV files can name the owner without an org-specific ID.
 - **Origin:** User
+
+## Restricted field: Status replaced by Customer Feedback
+
+- **Proposed:** Status, read-only for the restricted user. This was the user's own first choice.
+- **Decided:** Status is editable by both users. A new picklist, Customer Feedback (Positive, Neutral, Negative), is read-only for the restricted user and editable by admins. The generator picks random Status and Customer Feedback values. The CSV file also ships as a static resource, which the generator reads.
+- **Why:** the user changed the design. No reason was given for swapping the field.
+- **Origin:** User
