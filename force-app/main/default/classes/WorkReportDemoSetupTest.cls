@@ -325,6 +325,51 @@ private class WorkReportDemoSetupTest {
   }
 
   @IsTest
+  static void permissionSetsGrantTheDocumentedAccess() {
+    System.runAs(runner()) {
+      FieldPermissions adminField = fieldPermissions('Work_Report_Admin');
+      Assert.isTrue(
+        adminField.PermissionsEdit,
+        'Work_Report_Admin should edit Customer Feedback'
+      );
+      FieldPermissions userField = fieldPermissions('Work_Report_User');
+      Assert.isTrue(
+        userField.PermissionsRead,
+        'Work_Report_User should read Customer Feedback'
+      );
+      Assert.isFalse(
+        userField.PermissionsEdit,
+        'Work_Report_User should not edit Customer Feedback'
+      );
+      ObjectPermissions adminObject = [
+        SELECT PermissionsViewAllRecords, PermissionsModifyAllRecords
+        FROM ObjectPermissions
+        WHERE
+          Parent.Name = 'Work_Report_Admin'
+          AND SobjectType = 'Work_Report__c'
+      ];
+      Assert.isTrue(
+        adminObject.PermissionsViewAllRecords,
+        'Work_Report_Admin should have View All on Work Report'
+      );
+      Assert.isTrue(
+        adminObject.PermissionsModifyAllRecords,
+        'Work_Report_Admin should have Modify All on Work Report'
+      );
+    }
+  }
+
+  private static FieldPermissions fieldPermissions(String permSetName) {
+    return [
+      SELECT PermissionsRead, PermissionsEdit
+      FROM FieldPermissions
+      WHERE
+        Parent.Name = :permSetName
+        AND Field = 'Work_Report__c.Customer_Feedback__c'
+    ];
+  }
+
+  @IsTest
   static void statusDefaultsToDraft() {
     String defaultValue;
     for (
