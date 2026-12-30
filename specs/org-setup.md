@@ -81,7 +81,7 @@ Two decisions shape the rest:
 - **Decision:** When the generator creates the restricted user, it gives them the custom profile if it's in the org, and Standard Platform User if it isn't.
   - **Alternatives:** always use Standard Platform User; or make the admin clone a profile by hand before running the generator.
   - **Why:** a package install can't bring the custom profile, but an org with a source deploy has it. Falling back to Standard Platform User keeps the same licence. Since all access comes from the permission set, the user sees the same records either way.
-  - **Origin:** speccy, proposed
+  - **Origin:** speccy, user-agreed
 - **Decision:** A rerun of the generator or the CSV load deletes every Work Report in the org, then loads the demo set again.
   - **Alternatives:** an upsert keyed on an extra external ID field, which updates the demo records and leaves any others alone.
   - **Why:** it's simpler and needs no fifth field. It also returns the org to exactly the demo set, which is what a reset of a demo object should do.
@@ -89,7 +89,7 @@ Two decisions shape the rest:
 - **Decision:** Ownership is the only source of access. There are no sharing rules, roles or manual shares.
   - **Alternatives:** add a manually shared record so the demo shows a third case: visible but not owned.
   - **Why:** owned versus not owned is enough to show the sharing change. Each extra access path is something runs 2 and 3 would also have to explain.
-  - **Origin:** speccy, proposed
+  - **Origin:** speccy, user-agreed
 
 ## Assumptions
 
