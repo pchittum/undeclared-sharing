@@ -139,11 +139,19 @@ private class WorkReportDemoSetupTest {
   private static void assertSixRecordsWithOwners() {
     Id restrictedId = restrictedUsers()[0].Id;
     List<Work_Report__c> reports = [
-      SELECT Name, OwnerId
+      SELECT
+        Name,
+        OwnerId,
+        Report_Date__c,
+        Status__c,
+        Description__c,
+        Notes__c,
+        Customer_Feedback__c
       FROM Work_Report__c
       ORDER BY Name
     ];
     Assert.areEqual(6, reports.size(), 'Exactly six Work Reports should exist');
+    assertCsvValues(reports);
     for (Work_Report__c report : reports) {
       Id expected = new Set<String>{ 'WR-001', 'WR-002', 'WR-003' }
           .contains(report.Name)
@@ -155,6 +163,43 @@ private class WorkReportDemoSetupTest {
         'Unexpected owner for ' + report.Name
       );
     }
+  }
+
+  private static void assertCsvValues(List<Work_Report__c> reports) {
+    String body = [
+        SELECT Body
+        FROM StaticResource
+        WHERE Name = 'WorkReportDemoData'
+      ]
+      .Body.toString();
+    List<Map<String, String>> rows = WorkReportDemoSetup.parseCsv(body);
+    Assert.areEqual(rows.size(), reports.size(), 'One record per CSV row');
+    for (Integer i = 0; i < rows.size(); i++) {
+      Map<String, String> row = rows[i];
+      Work_Report__c report = reports[i];
+      for (String column : row.keySet()) {
+        Object actual = report.get(column);
+        Assert.areEqual(
+          actual instanceof Date
+            ? (Object) Date.valueOf(row.get(column))
+            : row.get(column),
+          actual,
+          column + ' should match the CSV for ' + report.Name
+        );
+      }
+    }
+    Map<String, Work_Report__c> byName = new Map<String, Work_Report__c>();
+    for (Work_Report__c report : reports) {
+      byName.put(report.Name, report);
+    }
+    Assert.areEqual('Revision', byName.get('WR-002').Status__c);
+    Assert.areEqual('Negative', byName.get('WR-002').Customer_Feedback__c);
+    Assert.areEqual(
+      Date.newInstance(2026, 11, 9),
+      byName.get('WR-002').Report_Date__c
+    );
+    Assert.areEqual('Approved', byName.get('WR-005').Status__c);
+    Assert.areEqual('Positive', byName.get('WR-005').Customer_Feedback__c);
   }
 
   @IsTest
