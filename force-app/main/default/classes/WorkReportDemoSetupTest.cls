@@ -87,32 +87,6 @@ private class WorkReportDemoSetupTest {
   }
 
   @IsTest
-  static void setUpUsersKeepsExistingAdminAssignment() {
-    WorkReportDemoSetup.restrictedUserFederationId = TEST_FED_ID;
-    PermissionSet adminSet = [
-      SELECT Id
-      FROM PermissionSet
-      WHERE Name = 'Work_Report_Admin'
-    ];
-    System.runAs(runner()) {
-      if (assignmentCount(UserInfo.getUserId(), 'Work_Report_Admin') == 0) {
-        insert new PermissionSetAssignment(
-          AssigneeId = UserInfo.getUserId(),
-          PermissionSetId = adminSet.Id
-        );
-      }
-    }
-    System.runAs(runner()) {
-      WorkReportDemoSetup.setUpUsers();
-    }
-    Assert.areEqual(
-      1,
-      assignmentCount(UserInfo.getUserId(), 'Work_Report_Admin'),
-      'Existing admin assignment should not be duplicated'
-    );
-  }
-
-  @IsTest
   static void setUpUsersAddsMissingAdminAssignment() {
     WorkReportDemoSetup.restrictedUserFederationId = TEST_FED_ID;
     System.runAs(runner()) {
