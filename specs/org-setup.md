@@ -49,7 +49,7 @@ Two decisions shape the rest:
 - **Security setting:** the deployable setting changes only "Administrators Can Log in as Any User".
 - **Setup order:** on every data path, the admin has the admin permission set before any record is created, and the restricted user has their permission set before any record becomes theirs.
 - **No hardcoded IDs:** the step that makes the restricted user the owner of records finds that user by a fixed value on their user record, never by record ID or by a username tied to one org. The username the user is created with is unique to each org, on both paths.
-- **Path parity:** the generator and the CSV load produce the same records and owners. Only the Status and Customer Feedback values differ.
+- **Path parity:** the generator and the CSV load produce the same records, field values and owners.
 
 ## Completion criteria
 
