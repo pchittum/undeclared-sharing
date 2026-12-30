@@ -71,6 +71,10 @@ Two decisions shape the rest:
 
 ## Decisions & rationale
 
+- **Decision:** Everything that an unlocked package supports goes in `force-app`. The custom profile and the security setting go in a separate directory that is deployed but never packaged.
+  - **Alternatives:** keep this run's metadata unpackaged and sort out packaging in run 4.
+  - **Why:** the input specified distribution as an unlocked package. Keeping `force-app` packageable now means run 4 doesn't have to move or rework what this run builds.
+  - **Origin:** User
 - **Decision:** One custom object, Work Report, with Report Date, Status, Description, Notes and Customer Feedback.
   - **Alternatives:** a standard object such as Account.
   - **Why:** the input specified it.
