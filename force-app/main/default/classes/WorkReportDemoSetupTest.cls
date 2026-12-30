@@ -217,6 +217,19 @@ private class WorkReportDemoSetupTest {
   }
 
   @IsTest
+  static void deleteAllWorkReportsRemovesEveryRecord() {
+    setUpAndLoad();
+    System.runAs(runner()) {
+      WorkReportDemoSetup.deleteAllWorkReports();
+    }
+    Assert.areEqual(
+      0,
+      [SELECT COUNT() FROM Work_Report__c],
+      'deleteAllWorkReports should remove every Work Report'
+    );
+  }
+
+  @IsTest
   static void parseCsvReadsTheRealResource() {
     String body = [
         SELECT Body
@@ -257,6 +270,8 @@ private class WorkReportDemoSetupTest {
     User restricted = restrictedUsers()[0];
     String setUpMessage;
     String loadMessage;
+    String deleteMessage;
+    String handOverMessage;
     System.runAs(restricted) {
       try {
         WorkReportDemoSetup.setUpUsers();
@@ -267,6 +282,16 @@ private class WorkReportDemoSetupTest {
         WorkReportDemoSetup.loadDemoRecords();
       } catch (Exception e) {
         loadMessage = e.getMessage();
+      }
+      try {
+        WorkReportDemoSetup.deleteAllWorkReports();
+      } catch (Exception e) {
+        deleteMessage = e.getMessage();
+      }
+      try {
+        WorkReportDemoSetup.handOverWorkReports();
+      } catch (Exception e) {
+        handOverMessage = e.getMessage();
       }
     }
     Assert.isNotNull(
@@ -286,6 +311,24 @@ private class WorkReportDemoSetupTest {
       loadMessage.contains('Manage Users'),
       'loadDemoRecords should fail on the Manage Users check but said: ' +
       loadMessage
+    );
+    Assert.isNotNull(
+      deleteMessage,
+      'deleteAllWorkReports should reject the restricted user'
+    );
+    Assert.isTrue(
+      deleteMessage.contains('Manage Users'),
+      'deleteAllWorkReports should fail on the Manage Users check but said: ' +
+      deleteMessage
+    );
+    Assert.isNotNull(
+      handOverMessage,
+      'handOverWorkReports should reject the restricted user'
+    );
+    Assert.isTrue(
+      handOverMessage.contains('Manage Users'),
+      'handOverWorkReports should fail on the Manage Users check but said: ' +
+      handOverMessage
     );
     Assert.areEqual(
       6,
