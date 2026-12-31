@@ -1,57 +1,88 @@
-# Salesforce DX Project
+# Undeclared Sharing Demo Org
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+## What this is
 
-This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
+An org for demonstrating how Apex classes that omit a sharing declaration behave from API 67.0. It contains:
 
-## Prerequisites
+- A Private `Work_Report__c` object ("Work Report").
+- A restricted user, "Demo Restricted", on the Standard Platform User profile with the Work Report User permission set.
+- Six demo records. WR-001 to WR-003 are owned by the restricted user. WR-004 to WR-006 are owned by the admin who runs setup.
 
-Before you start, make sure you have:
+## Warning: setup deletes every Work Report
 
-- **Salesforce CLI** - Download from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). See [Install Salesforce CLI](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_install_cli.htm) for details.
-- **VS Code with Salesforce Extension Pack** - See [Installation Instructions](https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/install.html) for details. Includes the Agentforce Vibes extension.
-- **A development org** - Sign up for a free Developer Edition org [here](https://developer.salesforce.com/signup).
-- **Dev Hub enabled** (optional, required to create scratch orgs) - You can enable Dev Hub in your development org under Setup > Dev Hub. See [Provide Developers Access to Salesforce DX Tools](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_setup_dx_tools.htm).
+Rerunning setup on either path **deletes every Work Report in the org**, then reloads the demo set. Don't run it in an org that holds Work Reports you want to keep.
 
-## Project Structure
+## Scratch org path
 
-Your DX project follows this structure:
+Run these commands in order.
 
-- **`force-app/main/default/`** - Your metadata source files live in this default package directory. You can configure additional package directories in the `sfdx-project.json` file.
-- **`config/`** - Scratch org definitions and project settings
-- **`scripts/`** - Automation scripts for common tasks
-- **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
+1. Optional, for a new org. The definition file turns on "Administrators Can Log in as Any User".
 
-See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
+   ```bash
+   sf org create scratch --definition-file config/project-scratch-def.json --alias undeclared-sharing --set-default --target-dev-hub blixtar
+   ```
 
-## Get Started
+2. Deploy `force-app` and the `unpackaged` Log in as setting.
 
-Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
+   ```bash
+   sf project deploy start --wait 10
+   ```
 
-## Common Salesforce CLI Commands
+3. Assign the permission sets and create the restricted user. If the user is inactive, setup stops and asks the admin to reactivate them. This is a separate transaction from the records.
 
-Here are common CLI commands that you'll use the most:
+   ```bash
+   sf apex run --file scripts/apex/setup-users.apex
+   ```
 
-- `sf org login web`: Authorize an org
-- `sf org open`: Open your org in a browser
-- `sf org create scratch`: Create a scratch org
-- `sf project deploy start`: Deploy metadata to your org
-- `sf project retrieve start`: Retrieve metadata from your org
-- `sf template generate <artifact>`: Scaffold new components, such as Apex classes and triggers, LWC components, Lightning apps, and more
-- `sf apex <command>`: Run Apex tests, run anonymous Apex blocks, and view logs
-- `sf data <command>`: Work with test data
-- `sf alias <command>`: Manage org aliases
-- `sf config <command>`: Configure CLI settings
+4. Delete any existing Work Reports.
 
-## Use Agentforce Vibes to Build Lightning Apps
+   ```bash
+   sf apex run --file scripts/apex/delete-work-reports.apex
+   ```
 
-Transform your ideas into custom Lightning apps that extend CRM workflows directly in Lightning Experience. Through natural conversations with Agentforce Vibes, implement custom objects and fields, complex business logic, and dynamic UI components. See [Build a Lightning App Using Agentforce Vibes](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/lexapp-overview.html).
+5. Load the six demo records. They use the fixed Status and Customer Feedback values in the CSV, and you (the admin) own them.
 
-## Additional Resources
+   ```bash
+   sf data import bulk --sobject Work_Report__c --file force-app/main/default/staticresources/WorkReportDemoData.csv --wait 10
+   ```
 
-- [Agentforce Vibes Developer Guide](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html)
-- [Salesforce CLI Installation Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
-- [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
-- [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
+6. Give WR-001 to WR-003 to the restricted user.
+
+   ```bash
+   sf apex run --file scripts/apex/hand-over-work-reports.apex
+   ```
+
+Then open the org with `sf org open`, go to Setup > Users, find "Demo Restricted" and click Login. Open the Work Reports tab with the All list view. The restricted user sees only their three records.
+
+The order matters. The permission sets must be assigned before any record is created or handed over. Setup-object DML (users, permission set assignments) and record DML can't share a transaction, so they run as separate steps.
+
+## Package or other org path
+
+Use this path in a Developer Edition org or any org where the package is installed. A package can't do these steps, so do them by hand.
+
+1. Go to Setup > Login Access Policies and turn on "Administrators Can Log in as Any User". Alternatively, deploy the `unpackaged` folder with `sf project deploy start --source-dir unpackaged`.
+2. Assign the **Work Report Admin** permission set to yourself (Setup > Permission Sets). It makes the Work Report Demo Setup tab and its Apex class visible.
+3. Go to Setup > Sharing Settings and check that Work Report's default internal and external access is Private. Set it if it isn't.
+4. Open the **Work Report Demo Setup** tab from the App Launcher and click **Set up demo data**. It does the following:
+   - Assigns the admin permission set (already done in step 2).
+   - Creates the restricted user if missing, with Work Report User. If the user is inactive, setup stops and asks the admin to reactivate them.
+   - Deletes every Work Report.
+   - Loads the six records from the `WorkReportDemoData` static resource.
+   - Hands WR-001 to WR-003 to the restricted user.
+
+The org needs a free Salesforce Platform user licence for the restricted user that setup creates. If there isn't one, the generator shows a licence error. If the restricted user is inactive, setup stops and an admin must reactivate them in Setup > Users first.
+
+Then go to Setup > Users, find "Demo Restricted" and click Login.
+
+## What the restricted user can do
+
+- Sees only the Work Reports they own.
+- Can edit Status.
+- Can read, but not edit, Customer Feedback.
+- Gets a default Status of Draft on new records.
+
+The admin sees and edits every Work Report.
+
+## Development
+
+See [AGENTS.md](AGENTS.md) for setup (`npm install`, `npx skills install`) and the verification commands.

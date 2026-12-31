@@ -1,0 +1,49 @@
+<template>
+  <lightning-card title="Work Report Demo Setup" icon-name="standard:report">
+    <div class="slds-var-p-horizontal_medium">
+      <div
+        class="slds-notify slds-notify_alert slds-alert_warning"
+        role="alert"
+      >
+        <lightning-icon
+          icon-name="utility:warning"
+          size="x-small"
+          class="slds-var-m-right_x-small"
+        ></lightning-icon>
+        <span>
+          Running setup deletes every Work Report in the org and reloads the six
+          demo records. It also creates the restricted demo user if missing. If
+          that user is inactive, setup stops and asks you to reactivate it.
+        </span>
+      </div>
+      <div class="slds-var-m-top_medium slds-is-relative">
+        <lightning-button
+          data-id="run"
+          variant="brand"
+          label="Set up demo data"
+          disabled={isRunning}
+          onclick={handleRun}
+        ></lightning-button>
+        <template if:true={isRunning}>
+          <lightning-spinner
+            alternative-text="Setting up demo data"
+            size="small"
+          ></lightning-spinner>
+        </template>
+      </div>
+      <template if:true={successMessage}>
+        <p
+          data-id="success"
+          class="slds-var-m-top_medium slds-text-color_success"
+        >
+          {successMessage}
+        </p>
+      </template>
+      <template if:true={errorMessage}>
+        <p data-id="error" class="slds-var-m-top_medium slds-text-color_error">
+          {errorMessage}
+        </p>
+      </template>
+    </div>
+  </lightning-card>
+</template>
